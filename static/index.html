@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CorridorIQ · Orta Dəhliz AI idarəetmə mərkəzi</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%2304090f' stroke='%2338d6ff' stroke-width='2'/%3E%3Cpath d='M16 5 L20 16 L16 27 L12 16Z' fill='%232ee6c5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/vendor/maplibre-gl.css">
+<link rel="stylesheet" href="/static/css/main.css">
+<link rel="stylesheet" href="/static/css/pro.css">
+<script type="importmap">
+{ "imports": { "three": "/static/vendor/three.module.min.js", "three/addons/": "/static/vendor/three-addons/" } }
+</script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand" data-go="bridge">
+    <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="none" stroke="#38d6ff" stroke-width="1.6"/><circle cx="16" cy="16" r="9" fill="none" stroke="rgba(56,214,255,.35)" stroke-width="1"/><path d="M16 4 L19.5 16 L16 28 L12.5 16Z" fill="#2ee6c5"/><path d="M16 4 L19.5 16 L12.5 16Z" fill="#8ff3ff"/></svg>
+    <div>CorridorIQ<small>MIDDLE CORRIDOR AI</small></div>
+  </div>
+  <nav class="nav">
+    <a href="#/bridge" data-page="bridge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 18h18M5 18l2-8h10l2 8M9 10V6h6v4"/></svg><span>Körpü</span></a>
+    <a href="#/control" data-page="control"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span>Nəzarət mərkəzi</span></a>
+    <a href="#/port" data-page="port"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20h16M6 20V9l6-4 6 4v11"/><path d="M12 5V2M9 12h6M9 16h6"/></svg><span>Liman</span></a>
+    <a href="#/agents" data-page="agents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/><circle cx="12" cy="3" r="1.5"/><circle cx="12" cy="21" r="1.5"/><circle cx="3" cy="12" r="1.5"/><circle cx="21" cy="12" r="1.5"/></svg><span>Agent komandası</span></a>
+    <a href="#/docs" data-page="docs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg><span>Sənəd AI</span></a>
+    <a href="#/whatif" data-page="whatif"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 16c3-6 6 2 9-4s5-3 7-6"/><path d="M4 20h16"/></svg><span>Simulyator</span></a>
+    <a href="#/security" data-page="security"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Təhlükəsizlik</span></a>
+    <a href="#/analytics" data-page="analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Analitika</span></a>
+  </nav>
+  <div class="top-right">
+    <span id="mode-badge" class="badge demo"><span class="dot"></span><span>DEMO</span></span>
+    <div class="clock"><b id="clock-time">--:--:--</b>BAKI · UTC+4</div>
+    <button class="company-btn" id="company-btn"><span class="av" id="co-av">?</span><span id="co-name">Şirkət seç</span></button>
+  </div>
+</header>
+
+<main id="pages">
+  <!-- 1. KAPİTAN KÖRPÜSÜ -->
+  <section class="page" id="page-bridge">
+    <canvas id="bridge-canvas"></canvas>
+    <div class="bridge-loading" id="bridge-loading"><div class="spinner"></div><span>Körpü sistemləri işə salınır… radar, ECDIS, okean</span></div>
+    <div class="tod" id="tod">
+      <button data-m="live">◉ Canlı</button><button data-m="day">☀ Gündüz</button><button data-m="sunset">🌅 Qürub</button><button data-m="night">🌙 Gecə</button><button data-m="storm">⛈ Fırtına</button>
+      <button id="clean-view" title="Yazıları gizlət / göstər">⤢</button>
+    </div>
+    <div class="tod-info" id="tod-info"></div>
+    <div class="screen-tip" id="screen-tip"></div>
+    <div class="hero" id="hero">
+      <span class="eyebrow"><span class="dot" style="width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 10px var(--teal)"></span> ORTA DƏHLİZ · AI İDARƏETMƏ MƏRKƏZİ</span>
+      <h1>Hər konteyner üçün<br><em>ən ağıllı marşrut.</em></h1>
+      <p>Xəzər bərəsindən Süveyşə qədər hər seqment canlı izlənir. AI agent komandası riskləri qabaqcadan görür, marşrutları müqayisə edir və gecikmənin neçəyə başa gələcəyini hesablayır.</p>
+      <div class="cta">
+        <button class="btn primary big" data-go="control">Nəzarət mərkəzinə keç →</button>
+        <button class="btn big" data-go="agents">Agentlərə əmr ver</button>
+      </div>
+    </div>
+    <div class="stat-strip">
+      <div class="panel corner"><div class="v" data-count="16" data-suffix=" mln t">0</div><div class="k">2026-da gözlənilən tranzit yük həcmi (Azərbaycan)</div><div class="src">Rəqəmsal İnkişaf və Nəqliyyat Nazirliyi · trend.az</div></div>
+      <div class="panel corner"><div class="v" data-count="50" data-prefix="47–" data-suffix=" gün">0</div><div class="k">Orta Dəhlizdə orta çatdırılma müddəti</div><div class="src">Dünya Bankı · trend.az, 28.09.2026</div></div>
+      <div class="panel corner"><div class="v amber" id="caspian-wave">—</div><div class="k" id="caspian-wave-k">Xəzər: 7 günlük maks. dalğa hündürlüyü</div><div class="src" id="caspian-src">Open-Meteo Marine API</div></div>
+    </div>
+  </section>
+
+  <!-- 2. NƏZARƏT MƏRKƏZİ -->
+  <section class="page" id="page-control">
+    <div id="control-map" class="map"></div>
+    <div id="control-globe" class="globe-wrap"><div class="globe-loading"><div class="spinner"></div>Yer kürəsi yüklənir…</div></div>
+    <div class="hud hud-kpis" id="ctl-kpis"></div>
+    <div class="hud ai-brief" id="ai-brief"></div>
+    <div class="hud map-layers" id="map-layers"></div>
+    <div class="hud panel detail corner" id="ship-detail"></div>
+    <div class="hud panel hud-list">
+      <div class="list-head">
+        <div class="tabs" id="ctl-tabs"><button data-t="ships" class="on">Yüklər <b id="tc-ships">0</b></button><button data-t="exc">İstisnalar <b id="tc-exc">0</b></button><button data-t="ports">Qovşaqlar <b id="tc-ports">0</b></button></div>
+        <div class="list-tools">
+          <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="ctl-q" placeholder="Axtar: ID, yük, dəhliz, şəhər…" autocomplete="off"></label>
+          <div class="fchips" id="ctl-filter"><button data-f="all" class="on">Hamısı</button><button data-f="high">Yüksək</button><button data-f="medium">Orta</button><button data-f="low">Aşağı</button></div>
+        </div>
+      </div>
+      <div class="scroll" id="ship-list"></div>
+      <div class="list-foot"><span>Xəritədə zaman</span><div class="seg" id="time-speed"><button data-s="1">Canlı</button><button data-s="600" class="on">×600</button><button data-s="4000">×4000</button></div></div>
+    </div>
+    <div class="hud hud-bottom">
+      <div class="panel ticker"><div class="panel-title">RİSK KƏŞFİYYATI · XƏBƏR LENTİ <span class="tag">KARANTİN FİLTRİ AKTİV</span></div><div class="items" id="news-list"></div></div>
+      <div class="panel"><div class="panel-title">DƏNİZ ZONALARI · 7 GÜN <span class="tag" id="wx-src">OPEN-METEO</span></div><div class="wx" id="wx-list"></div></div>
+    </div>
+  </section>
+
+
+  <!-- 2b. ƏLƏT LİMANI: RƏQƏMSAL ƏKİZ -->
+  <section class="page" id="page-port">
+    <canvas id="port-canvas"></canvas>
+    <div class="bridge-loading" id="port-loading"><div class="spinner"></div><span>Ələt limanının rəqəmsal əkizi qurulur… kranlar, bərə, qatar</span></div>
+    <div class="hud panel port-card corner" id="port-card">
+      <div class="eyebrow">RƏQƏMSAL ƏKİZ · ƏLƏT (BAKI) LİMANI</div>
+      <h2>Konteyner gəmidən qatara necə keçir?</h2>
+      <p>Orta Dəhlizin ən kritik nöqtəsi: Xəzərdən gələn yük burada dəmir yoluna ötürülür. Proses canlı göstərilir, addımlara klikləsən kamera ora uçur.</p>
+      <div class="psteps" id="port-steps"></div>
+    </div>
+    <div class="hud port-kpis" id="port-kpis"></div>
+    <div class="hud port-cams" id="port-cams">
+      <span class="vt"><button data-c="all" class="on">Ümumi</button><button data-c="ship">Bərə</button><button data-c="crane">Kran</button><button data-c="yard">Meydança</button><button data-c="train">Qatar</button></span>
+      <span class="vt" id="port-tod"><button data-m="live">◉ Canlı</button><button data-m="day">☀</button><button data-m="sunset">🌅</button><button data-m="night">🌙</button></span>
+    </div>
+    <div class="hud panel port-ships"><div class="panel-title">ƏLƏTDƏN KEÇƏN YÜKLƏRİNİZ <span class="tag" id="port-ships-tag">—</span></div><div class="scroll" id="port-ships-list"></div></div>
+  </section>
+
+  <!-- 3. AGENT KOMANDASI -->
+  <section class="page scroll" id="page-agents">
+    <div class="page-inner">
+      <div class="page-head">
+        <div><div class="eyebrow">LangGraph supervisor · CrewAI komitəsi · AutoGen laboratoriyası</div><h1>Agent komandası</h1>
+          <div class="sub">Dispetçer tapşırığı agentlərə ötürür (handoff), kəşfiyyat subgraph-ı hava və xəbərləri paralel analiz edir, xərc mühəndisi 6 000 Monte Carlo ssenarisi işlədir, komitə qərar verir.</div></div>
+      </div>
+      <div class="agents-layout">
+        <div class="panel pad corner">
+          <h2 style="margin-bottom:14px">Əmr paneli</h2>
+          <div class="form-grid">
+            <div><label class="f">Haradan</label><select class="input" id="f-origin"></select></div>
+            <div><label class="f">Haraya</label><select class="input" id="f-dest"></select></div>
+            <div class="full"><label class="f">Yük</label><input class="input" id="f-cargo" value="Elektronika (noutbuk, smartfon)"></div>
+            <div><label class="f">Konteyner (FEU)</label><input class="input" id="f-cont" type="number" value="2" min="1"></div>
+            <div><label class="f">Yükün dəyəri ($)</label><input class="input" id="f-value" type="number" value="640000"></div>
+            <div class="full"><label class="f">Son tarix (gün)</label><input class="input" id="f-deadline" type="number" value="30"></div>
+            <div class="full"><label class="f">Prioritet</label>
+              <div class="seg" id="f-priority"><button data-p="balanced" class="on">Balans</button><button data-p="speed">Sürət</button><button data-p="cost">Xərc</button><button data-p="green">CO₂</button></div></div>
+          </div>
+          <button class="btn primary big cmd-btn" id="cmd-run">▶ Agentlərə əmr ver</button>
+          <div class="muted" style="font-size:12px;margin-top:10px" id="cmd-note">Hər agentin işi sağdakı holoqrafik masada və aşağıdakı terminallarda canlı görünür.</div>
+        </div>
+        <div class="panel holo-wrap corner">
+          <canvas id="holo-canvas"></canvas>
+          <div class="holo-labels" id="holo-labels"></div>
+          <div class="holo-hud"><span class="eyebrow">HOLOQRAFİK ƏMƏLİYYAT MASASI</span><span class="mono" id="holo-clock">T+0.00s · gözləmədə</span></div>
+        </div>
+      </div>
+      <div class="terms" id="terms"></div>
+      <div class="panel trace-panel" id="trace-panel"><div class="panel-title">AGENT TRACE · İCRA QRAFİKİ <span class="tag" id="trace-tag">LANGSMITH ÜSLUBU · SSE HADİSƏLƏRİNDƏN</span></div>
+        <div class="card-b"><div id="trace-legend"></div><div class="viz" id="trace" style="margin-top:8px"><div class="empty">Agentlərə əmr verdikdə hər agentin başlama və bitmə anı burada canlı qurulur.</div></div></div></div>
+      <div class="results" id="results">
+        <div class="panel verdict corner" id="verdict"></div>
+        <div class="panel cmp-panel" id="cmp-panel"><div class="panel-title">VARİANTLARIN MÜQAYİSƏSİ <span class="tag" id="cmp-tag">MONTE CARLO · 6 000 SSENARİ / VARİANT</span></div><div class="card-b" id="cmp"></div></div>
+        <div class="options" id="options"></div>
+        <div class="panel res-map"><div id="res-map" class="map"></div></div>
+      </div>
+      <div class="adv-hint">Ekspert rejimində: AutoGen analitika laboratoriyası (agent Python kodu yazır, sandbox-da icra edir).<button class="btn small" data-expert>Ekspert rejiminə keç</button></div>
+      <div class="panel pad adv" style="margin-top:18px">
+        <div class="page-head" style="margin:0 0 10px"><div><div class="eyebrow">AutoGen · Söhbət əsaslı agentlər + sandbox kod icrası</div><h2>Analitika laboratoriyası</h2>
+          <div class="sub">Sual ver: Analitik agent Python kodu yazır, İcraçı agent onu izolə edilmiş qovluqda işlədir. Təhlükəli kod (os, subprocess, şəbəkə) icradan əvvəl bloklanır.</div></div></div>
+        <div style="display:flex;gap:10px"><input class="input" id="lab-q" value="Hansı yüklərim son tarixdən gec çatacaq və ümumi gözlənilən gecikmə neçə gündür? Dəyərə görə sırala."><button class="btn primary" id="lab-run">Laboratoriyanı işə sal</button></div>
+        <div class="lab-out" id="lab-out"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. SƏNƏD AI -->
+  <section class="page scroll" id="page-docs">
+    <div class="page-inner">
+      <div class="page-head"><div><div class="eyebrow">OCR · strukturlaşdırılmış çıxarış · çarpaz yoxlama · injection karantini</div><h1>Sənəd AI</h1>
+        <div class="sub">Sərhəddə saxlanmanın ən çox rast gəlinən səbəbi sənəd uyğunsuzluğudur. İnvoys, qablaşdırma siyahısı və CMR-i yük yola düşməzdən əvvəl yoxla.</div></div></div>
+      <div class="docs-layout">
+        <div class="panel pad corner">
+          <div class="drop" id="drop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/></svg><div><b>PDF və ya şəkil at</b></div><div style="font-size:12px">invoys · packing list · CMR</div><input type="file" id="file-in" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.txt" hidden></div>
+          <div class="eyebrow" style="margin:16px 0 8px">NÜMUNƏ SƏNƏDLƏR</div>
+          <div class="file-list" id="sample-list"></div>
+          <div class="file-list" id="upload-list"></div>
+          <button class="btn primary big" style="width:100%;margin-top:16px" id="doc-run">Skan et və yoxla</button>
+        </div>
+        <div class="panel scanner corner" id="scanner"><div class="empty" style="align-self:center">Sənəd seçin və "Skan et" düyməsini basın.<br><span style="font-size:12px">PDF səhifəsi əsl görünüşü ilə açılır, AI-ın tapdığı sahələr və gizli mətnlər üzərində işarələnir.</span></div></div>
+        <div class="grid">
+          <div class="panel"><div class="panel-title">NƏTİCƏ <span class="tag" id="doc-method">—</span></div>
+            <div class="sim-kpis" id="doc-kpis" style="grid-template-columns:1fr 1fr 1fr"></div>
+            <div class="checks" id="checks"></div></div>
+          <div class="panel"><div class="panel-title">İNVOYS ↔ QABLAŞDIRMA SİYAHISI <span class="tag">SAHƏ-SAHƏ</span></div><div id="doc-compare"><div class="muted" style="padding:12px;font-size:12.5px">Skan etdikdən sonra sahələr yan-yana müqayisə olunur.</div></div></div>
+          <div class="panel adv"><div class="panel-title">ÇIXARILAN SAHƏLƏR <span class="tag" id="field-doc">—</span></div><div class="fields" id="fields"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. SİMULYATOR -->
+  <section class="page" id="page-whatif">
+    <div id="sim-map" class="map"></div>
+    <canvas id="storm-canvas"></canvas>
+    <div class="hud panel sim-controls corner">
+      <div class="panel-title">"NƏ OLARSA?" SİMULYATORU <span class="tag">PORTFEL STRESS-TESTİ</span></div>
+      <div class="body">
+        <div class="scn" data-kind="port_closure"><div class="ic">⚓</div><div><b>Liman bağlanır</b><span>Bərə/liman əməliyyatları dayanır</span></div></div>
+        <div class="scn" data-kind="storm"><div class="ic">🌪️</div><div><b>Dənizdə fırtına</b><span>Bərə və gəmi reysləri təxirə salınır</span></div></div>
+        <div class="scn" data-kind="border"><div class="ic">🚧</div><div><b>Sərhəd tıxacı</b><span>Keçid məntəqəsində növbə</span></div></div>
+        <div class="scn" data-kind="red_sea"><div class="ic">⚠️</div><div><b>Qırmızı dəniz bağlanır</b><span>Ümid burnu ətrafından dolanma</span></div></div>
+        <div id="scn-param"></div>
+        <div><label class="f">Müddət: <span id="days-v" class="cyan">4</span> gün</label><input type="range" id="days" min="1" max="14" value="4" style="width:100%"></div>
+        <button class="btn primary big" id="sim-run" style="width:100%">Simulyasiyanı işə sal</button>
+        <div class="muted" style="font-size:12px">Simulyator bütün aktiv yüklərə ssenarini tətbiq edir, təsirlənən yükləri tapır və mövcud mövqedən alternativ marşrut axtarır.</div>
+      </div>
+    </div>
+    <div class="hud panel sim-results">
+      <div class="panel-title">TƏSİR ANALİZİ <span class="tag" id="sim-tag">—</span></div>
+      <div class="sim-kpis" id="sim-kpis"></div>
+      <div class="body" id="sim-rows"><div class="empty">Ssenari seçin və işə salın</div></div>
+    </div>
+  </section>
+
+  <!-- 6. TƏHLÜKƏSİZLİK -->
+  <section class="page scroll" id="page-security">
+    <div class="page-inner">
+      <div class="page-head"><div><div class="eyebrow">NeMo Guardrails · NemoGuard NIM · injection karantini · tenant izolyasiyası</div><h1>Təhlükəsizlik mərkəzi</h1>
+        <div class="sub">Hər istifadəçi mesajı və hər xarici mətn (xəbər, sənəd) agentə çatmazdan əvvəl çoxqatlı qalxandan keçir. Hücumu özün yoxla.</div></div></div>
+      <div class="sec-stats" id="sec-stats"></div>
+      <div class="sec-layout">
+        <div class="panel pad corner">
+          <h2>Hücum poliqonu</h2>
+          <div class="presets" id="presets"></div>
+          <textarea class="input" id="atk-text" rows="6" placeholder="Mesaj yazın…"></textarea>
+          <button class="btn danger big" style="width:100%;margin-top:12px" id="atk-run">⚡ Qalxandan keçir</button>
+        </div>
+        <div class="panel shield-wrap corner"><canvas id="shield-canvas"></canvas></div>
+        <div class="panel"><div class="panel-title">QAT NƏTİCƏLƏRİ <span class="tag" id="atk-verdict">—</span></div><div class="layer-res" id="layer-res"><div class="empty">Nəticə burada görünəcək</div></div></div>
+      </div>
+      <div class="panel rt-panel corner" id="rt-panel"><div class="panel-title">AVTOMATİK RED-TEAM · DETEKSİYA MATRİSİ <span class="tag" id="rt-tag">51 SSENARİ · AZ / EN / RU</span></div>
+        <div class="card-b">
+          <div class="rt-head"><div class="sub" style="margin:0">Hər ssenari qalxandan keçirilir: birbaşa və dolayı injection, obfuskasiya (base64, zero-width, leetspeak), tenant sızması, alətdən sui-istifadə, sanksiya və saxtakarlıq. Təmiz sorğular yalançı həyəcanı ölçür.</div>
+            <div class="rt-btns"><label class="rt-llm" id="rt-llm-wrap" hidden><input type="checkbox" id="rt-llm"> + LLM qatları (NeMo / NIM)</label><button class="btn danger" id="rt-run">⚡ Red-team-i işə sal</button></div></div>
+          <div class="rt-metrics" id="rt-metrics"></div>
+          <div class="rt-body"><div id="rt-matrix" class="rt-matrix"><div class="empty">Nəticə burada görünəcək</div></div><div id="rt-side"></div></div>
+        </div></div>
+      <div class="adv-hint">Ekspert rejimində burada OWASP LLM / Agentic Top 10 xəritəsi, təhdid xronologiyası, agent icazə matrisi və təhlükəsizlik jurnalı da görünür.<button class="btn small" data-expert>Ekspert rejiminə keç</button></div>
+      <div class="sec-grid2 adv">
+        <div class="panel"><div class="panel-title">OWASP TOP 10 · LLM TƏTBİQLƏRİ (2025) <span class="tag" id="ow-llm-tag">—</span></div><div class="ow-list" id="ow-llm"></div></div>
+        <div class="panel"><div class="panel-title">OWASP TOP 10 · AGENT TƏTBİQLƏRİ (2026) <span class="tag" id="ow-ag-tag">—</span></div><div class="ow-list" id="ow-ag"></div></div>
+        <div class="panel"><div class="panel-title">TƏHDİD XRONOLOGİYASI · 24 SAAT <span class="tag">HADİSƏ / SAAT</span></div><div class="card-b"><div id="tl-legend"></div><div class="viz" id="tl" style="margin-top:8px"></div></div></div>
+        <div class="panel"><div class="panel-title">AGENT İCAZƏ MATRİSİ · LEAST PRIVILEGE <span class="tag">TOOL_POLICY</span></div><div class="card-b" id="perm"></div></div>
+      </div>
+      <div class="panel adv" style="margin-top:16px;max-height:420px;overflow:auto"><div class="panel-title">TƏHLÜKƏSİZLİK JURNALI <span class="tag">CANLI · 5 SAN</span></div>
+        <table class="ev-table"><thead><tr><th>VAXT</th><th>NÖV</th><th>SƏVİYYƏ</th><th>MƏNBƏ</th><th>HADİSƏ</th></tr></thead><tbody id="ev-body"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- 7. ANALİTİKA & EVAL -->
+  <section class="page scroll" id="page-analytics">
+    <div class="page-inner">
+      <div class="page-head">
+        <div><div class="eyebrow">Biznes KPI · Agent Evaluation · Model serving benchmark</div><h1>Analitika &amp; Eval</h1>
+          <div class="sub">Portfelin vaxtında çatma proqnozu, gecikmə xərci və CO₂; agentlərin keyfiyyəti golden dataset üzrə Precision / Recall / F1 ilə, sürəti benchmark ilə ölçülür.</div></div>
+        <div class="an-head-actions"><button class="btn" id="an-bench">⏱ Benchmark işə sal</button><button class="btn primary" id="an-eval">✓ Eval-ı işə sal</button></div>
+      </div>
+      <div class="an-kpis" id="an-kpis"></div>
+      <div class="an-grid">
+        <div class="panel full"><div class="panel-title">ETA İNTERVALI SON TARİXƏ NİSBƏTƏN <span class="tag" id="an-slack-tag">MONTE CARLO · P10–P90</span></div>
+          <div class="card-b"><div id="an-legend"></div><div class="viz" id="an-slack" style="margin-top:10px"></div>
+          <div class="card-note">Hər sətir bir yükdür. Şaquli ağ xətt son tarixdir: zolaq sağa keçdikcə gecikmə ehtimalı artır. Sağdakı faiz: son tarixə qədər çatma ehtimalı.</div></div></div>
+        <div class="panel"><div class="panel-title">DƏHLİZLƏR ÜZRƏ YOLDAKI DƏYƏR <span class="tag" id="an-corr-tag">—</span></div><div class="card-b"><div class="viz" id="an-corr"></div></div></div>
+        <div class="panel"><div class="panel-title">CO₂ İZİ · YÜK ÜZRƏ <span class="tag">TON · 14 t/FEU</span></div><div class="card-b"><div class="viz" id="an-co2"></div></div></div>
+        <div class="panel full" id="an-eval-panel"><div class="panel-title">AGENT EVALUATION · GOLDEN DATASET <span class="tag" id="an-eval-tag">—</span></div><div class="card-b" id="an-evalbox"></div></div>
+        <div class="panel"><div class="panel-title">SERVING BENCHMARK <span class="tag" id="an-bench-tag">p50 / p95 GECİKMƏ</span></div><div class="card-b" id="an-benchbox"></div></div>
+        <div class="panel"><div class="panel-title">AGENT PLANLARI TARİXÇƏSİ <span class="tag" id="an-plans-tag">—</span></div><div class="card-b" id="an-plans"></div></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="transition-scan" id="scan"></div>
+
+<!-- Şirkət seçimi -->
+<div class="modal-bg" id="login">
+  <div class="panel modal corner">
+    <div class="eyebrow">TƏHLÜKƏSİZ GİRİŞ · MULTI-TENANT</div>
+    <h2 style="margin-top:6px">Şirkət hesabını seçin</h2>
+    <div class="sub" style="font-size:13px">Hər şirkət yalnız öz yüklərini, sənədlərini və jurnalını görür (sətir səviyyəsində izolyasiya). Demo açarlar aşağıdadır.</div>
+    <div class="co-list" id="co-list"></div>
+  </div>
+</div>
+
+<!-- Dispetçer asistenti -->
+<button class="chat-fab" id="chat-fab" title="Dispetçer asistenti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/></svg></button>
+<div class="panel chat corner" id="chat">
+  <div class="panel-title">DİSPETÇER ASİSTENTİ <span class="tag">INPUT RAIL → LLM → OUTPUT RAIL</span></div>
+  <div class="msgs" id="chat-msgs"><div class="msg bot">Salam! Yükləriniz, marşrutlar və risklər barədə yazın və ya 🎙 düyməsini basıb <b>səslə</b> soruşun. Məsələn: <i>"Bu həftə hansı yüklərim risk altındadır?"</i></div></div>
+  <form id="chat-form"><input class="input" id="chat-in" placeholder="Sual yazın…" autocomplete="off"><button class="btn primary">→</button></form>
+</div>
+<div class="toast-wrap" id="toasts"></div>
+
+<script src="/static/vendor/maplibre-gl.js"></script>
+<script src="/static/vendor/gsap.min.js"></script>
+<script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

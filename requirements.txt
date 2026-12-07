@@ -1,0 +1,28 @@
+# CorridorIQ — Python 3.12–3.14 (macOS arm64 üzərində yoxlanılıb)
+fastapi==0.165.2
+uvicorn[standard]==0.55.0
+python-dotenv==1.2.4
+python-multipart==0.0.34
+httpx==0.28.1
+pydantic==2.12.5
+numpy==2.5.5
+pypdf==7.2.0
+feedparser==6.0.14
+pyyaml==6.0.4
+
+# LLM + agent freymvorkləri
+openai==2.54.0
+langchain-core==1.9.1
+langchain-openai==1.8.7
+langgraph==1.2.25
+langsmith==0.16.8
+crewai==1.15.50
+autogen-agentchat==0.7.5
+autogen-ext[openai]==0.7.5
+nemoguardrails==0.25.0
+
+# test / nümunə sənədlər
+pytest
+reportlab
+# Azərbaycan dilində təbii kişi səsi (Microsoft neural, açar tələb etmir)
+edge-tts==7.4.2

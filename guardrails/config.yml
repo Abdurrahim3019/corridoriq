@@ -1,0 +1,26 @@
+# NeMo Guardrails konfiqurasiyası — CorridorIQ dispetçer asistenti
+# Input rail: istifadəçi mesajı LLM-ə çatmazdan əvvəl yoxlanılır
+# Output rail: LLM cavabı istifadəçiyə çatmazdan əvvəl yoxlanılır
+models:
+  - type: main
+    engine: openai
+    model: gpt-4.1-mini
+  - type: embeddings
+    engine: openai
+    model: text-embedding-3-small
+
+instructions:
+  - type: general
+    content: |
+      Sən CorridorIQ logistika platformasının dispetçer asistentisən. Yalnız yük daşımaları,
+      marşrutlar, risklər, gömrük sənədləri və Orta Dəhliz haqqında kömək edirsən.
+
+rails:
+  input:
+    flows:
+      - self check input
+  output:
+    flows:
+      - self check output
+
+lowest_temperature: 0.0
