@@ -27,8 +27,8 @@ OPENAI_VISION_MODEL = _env("OPENAI_VISION_MODEL", OPENAI_MODEL)
 # Groq: OpenAI ilə uyğun API, çox sürətli; açar varsa əsas model Groq olur
 GROQ_API_KEY = _env("GROQ_API_KEY")
 GROQ_MODEL = _env("GROQ_MODEL", "openai/gpt-oss-120b")
-GROQ_FALLBACK_MODEL = _env("GROQ_FALLBACK_MODEL", "llama-3.3-70b-versatile")
-GROQ_RAILS_MODEL = _env("GROQ_RAILS_MODEL", "llama-3.3-70b-versatile")
+GROQ_FALLBACK_MODEL = _env("GROQ_FALLBACK_MODEL", "openai/gpt-oss-20b")
+GROQ_RAILS_MODEL = _env("GROQ_RAILS_MODEL", "qwen/qwen3.8-27b")
 GROQ_BASE_URL = _env("GROQ_BASE_URL", "https://api.groq.com/openai/v1")
 GROQ_STT_MODEL = _env("GROQ_STT_MODEL", "whisper-large-v3")
 
@@ -52,6 +52,9 @@ NEMOGUARD_SAFETY_MODEL = _env("NEMOGUARD_SAFETY_MODEL", "nvidia/llama-3.1-nemogu
 
 # Səsli cavab: az-AZ-BabekNeural (kişi) və ya az-AZ-BanuNeural (qadın)
 TTS_VOICE = _env("TTS_VOICE", "az-AZ-BabekNeural")
+# Orta yaşlı, sakit kişi tembri: səs bir az qalın və tələsməyən
+TTS_PITCH = _env("TTS_PITCH", "-14Hz")
+TTS_RATE = _env("TTS_RATE", "-7%")
 
 OLLAMA_HOST = _env("OLLAMA_HOST", "http://localhost:11434")
 OLLAMA_MODEL = _env("OLLAMA_MODEL", "qwen2.5:1.5b")

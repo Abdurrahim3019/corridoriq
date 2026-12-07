@@ -774,7 +774,7 @@ async def voice_tts(body: TTSIn, co: dict = Depends(tenant)):
     try:
         import edge_tts
         buf = bytearray()
-        async for chunk in edge_tts.Communicate(text, config.TTS_VOICE, rate="+4%").stream():
+        async for chunk in edge_tts.Communicate(text, config.TTS_VOICE, rate=config.TTS_RATE, pitch=config.TTS_PITCH).stream():
             if chunk.get("type") == "audio":
                 buf.extend(chunk["data"])
         if buf:
@@ -783,8 +783,9 @@ async def voice_tts(body: TTSIn, co: dict = Depends(tenant)):
         last = f"edge-tts: {type(exc).__name__}"
     if not config.OPENAI_API_KEY:
         raise HTTPException(503, f"Səs yaradıla bilmədi ({last or 'edge-tts yoxdur'}); OPENAI_API_KEY də yoxdur")
-    payloads = [{"model": "gpt-4o-mini-tts", "voice": "onyx", "input": text, "response_format": "mp3",
-                 "instructions": "Azərbaycan dilində danış. Kişi səsi, təbii, sakit və aydın; Bakı tələffüzü, rus və ya türk aksenti olmadan."},
+    payloads = [{"model": "gpt-4o-mini-tts", "voice": "ash", "input": text, "response_format": "mp3",
+                 "instructions": "Azərbaycan dilində danış. 45–50 yaşlı, təcrübəli kişi dispetçer: qalın, isti, sakit səs, "
+                                 "tələsmədən, təbii fasilələrlə, robot kimi yox. Bakı tələffüzü, türk və ya rus aksenti olmadan."},
                 {"model": "tts-1-hd", "voice": "onyx", "input": text, "response_format": "mp3"}]
     async with httpx.AsyncClient(timeout=60) as client:
         for pl in payloads:
