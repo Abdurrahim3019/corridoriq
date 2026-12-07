@@ -259,6 +259,8 @@ def _get_rails():
             if m.get("type") == "main":
                 m["model"] = config.LLM_MODEL
                 if config.LLM_PROVIDER == "groq":
+                    # NeMo "Yes/No" yoxlaması üçün düşünən (reasoning) model yox, birbaşa cavab verən model
+                    m["model"] = config.GROQ_RAILS_MODEL
                     m.setdefault("parameters", {}).update({"base_url": config.LLM_BASE_URL, "api_key": config.LLM_API_KEY})
             if m.get("type") == "embeddings" and config.LLM_PROVIDER == "groq":
                 # Groq embedding vermir: lokal FastEmbed modeli (açarsız, oflayn)

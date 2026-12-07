@@ -28,6 +28,7 @@ OPENAI_VISION_MODEL = _env("OPENAI_VISION_MODEL", OPENAI_MODEL)
 GROQ_API_KEY = _env("GROQ_API_KEY")
 GROQ_MODEL = _env("GROQ_MODEL", "openai/gpt-oss-120b")
 GROQ_FALLBACK_MODEL = _env("GROQ_FALLBACK_MODEL", "llama-3.3-70b-versatile")
+GROQ_RAILS_MODEL = _env("GROQ_RAILS_MODEL", "llama-3.3-70b-versatile")
 GROQ_BASE_URL = _env("GROQ_BASE_URL", "https://api.groq.com/openai/v1")
 GROQ_STT_MODEL = _env("GROQ_STT_MODEL", "whisper-large-v3")
 
