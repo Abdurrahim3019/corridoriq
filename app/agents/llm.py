@@ -43,7 +43,12 @@ async def self_test() -> dict:
         await client.chat.completions.create(model=config.LLM_MODEL, max_tokens=16,
                                              messages=[{"role": "user", "content": "ping"}])
         _LAST_ERROR.clear()
-        return {"ok": True, "reason": f"{name} işləyir ({config.LLM_MODEL})"}
+        models = []
+        try:
+            models = sorted(m.id for m in (await client.models.list()).data)
+        except Exception:  # noqa: BLE001
+            pass
+        return {"ok": True, "reason": f"{name} işləyir ({config.LLM_MODEL})", "models": models[:60]}
     except Exception as exc:  # noqa: BLE001
         err = f"{type(exc).__name__}: {str(exc)[:300]}"
         _LAST_ERROR.update({"where": "self_test", "error": err})
